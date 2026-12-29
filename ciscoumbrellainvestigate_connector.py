@@ -62,14 +62,27 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
         status_code = None
 
         try:
-            r = requests.get(self._base_url + endpoint, headers=headers, params=request_params, timeout=DEFAULT_TIMEOUT)
+            r = requests.get(
+                self._base_url + endpoint,
+                headers=headers,
+                params=request_params,
+                timeout=DEFAULT_TIMEOUT,
+            )
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, INVESTIGATE_ERR_SERVER_CONNECTION, e), resp_json, status_code
+            return (
+                action_result.set_status(phantom.APP_ERROR, INVESTIGATE_ERR_SERVER_CONNECTION, e),
+                resp_json,
+                status_code,
+            )
 
         # self.debug_print('REST url: {0}'.format(r.url))
         try:
             if r.text.lower() == "no data":
-                return action_result.set_status(phantom.APP_ERROR, "API returned no data"), resp_json, status_code
+                return (
+                    action_result.set_status(phantom.APP_ERROR, "API returned no data"),
+                    resp_json,
+                    status_code,
+                )
 
             if "json" in r.headers.get("Content-Type", ""):
                 resp_json = r.json()
@@ -79,7 +92,11 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
             status_code = r.status_code
         except Exception as e:
             self.error_print("Unable to parse response", e)
-            return action_result.set_status(phantom.APP_ERROR, "Unable to parse response"), resp_json, status_code
+            return (
+                action_result.set_status(phantom.APP_ERROR, "Unable to parse response"),
+                resp_json,
+                status_code,
+            )
 
         if r.status_code == 204:  # success, but no data
             return phantom.APP_SUCCESS, resp_json, status_code
@@ -135,7 +152,9 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
         # parse the category response
         domain_cat_info = response.get(domain)
         if not domain_cat_info:
-            return action_result.set_status(phantom.APP_ERROR, "Queried domain not found in response")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Queried domain not found in response"
+            )
 
         try:
             status_desc = STATUS_DESC.get(str(domain_cat_info.get("status", 0)), "UNKNOWN")
@@ -143,7 +162,10 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
             status_desc = "UNKNOWN"
 
         try:
-            categories = ", ".join(domain_cat_info.get("content_categories", "") + domain_cat_info.get("security_categories", ""))
+            categories = ", ".join(
+                domain_cat_info.get("content_categories", "")
+                + domain_cat_info.get("security_categories", "")
+            )
         except:
             categories = ""
 
@@ -324,14 +346,21 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
             status_desc = STATUS_DESC["0"]  # UNKNOWN
             block_domains = 0
         elif not isinstance(response, list):
-            return action_result.set_status(phantom.APP_ERROR, "Unable to parse response from the server")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Unable to parse response from the server"
+            )
         else:
             block_domains = len(response)
             status_desc = STATUS_DESC["1"] if block_domains == 0 else STATUS_DESC["-1"]
             for blocked_domain in response:
                 action_result.add_data(blocked_domain)
 
-        action_result.update_summary({INVESTIGATE_JSON_IP_STATUS: status_desc, INVESTIGATE_JSON_TOTAL_BLOCKED_DOMAINS: block_domains})
+        action_result.update_summary(
+            {
+                INVESTIGATE_JSON_IP_STATUS: status_desc,
+                INVESTIGATE_JSON_TOTAL_BLOCKED_DOMAINS: block_domains,
+            }
+        )
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -414,7 +443,9 @@ def main():
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -447,7 +478,9 @@ def main():
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))
