@@ -53,9 +53,6 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
     def _make_rest_call(self, endpoint, request_params, action_result):
         config = self.get_config()
 
-        # username = 'Bearer ' + config[INVESTIGATE_JSON_APITOKEN]
-        # password = None
-
         headers = {"Authorization": f"Bearer {config[INVESTIGATE_JSON_APITOKEN]}"}
 
         resp_json = None
