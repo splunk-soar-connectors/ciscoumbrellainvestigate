@@ -23,7 +23,7 @@ import simplejson as json
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from ciscoumbrellainvestigate_consts import *
+import ciscoumbrellainvestigate_consts as consts
 
 
 class CiscoUmbrellaInvestigateConnector(BaseConnector):
@@ -42,7 +42,7 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
 
     def initialize(self):
         # Base URL
-        self._base_url = INVESTIGATE_REST_API_URL
+        self._base_url = consts.INVESTIGATE_REST_API_URL
         if self._base_url.endswith("/"):
             self._base_url = self._base_url[:-1]
 
@@ -53,7 +53,7 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
     def _make_rest_call(self, endpoint, request_params, action_result):
         config = self.get_config()
 
-        headers = {"Authorization": f"Bearer {config[INVESTIGATE_JSON_APITOKEN]}"}
+        headers = {"Authorization": f"Bearer {config[consts.INVESTIGATE_JSON_APITOKEN]}"}
 
         resp_json = None
         status_code = None
@@ -63,11 +63,13 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
                 self._base_url + endpoint,
                 headers=headers,
                 params=request_params,
-                timeout=DEFAULT_TIMEOUT,
+                timeout=consts.DEFAULT_TIMEOUT,
             )
         except Exception as e:
             return (
-                action_result.set_status(phantom.APP_ERROR, INVESTIGATE_ERR_SERVER_CONNECTION, e),
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.INVESTIGATE_ERR_SERVER_CONNECTION, e
+                ),
                 resp_json,
                 status_code,
             )
@@ -102,7 +104,7 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
             return (
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    INVESTIGATE_ERR_FROM_SERVER,
+                    consts.INVESTIGATE_ERR_FROM_SERVER,
                     status=r.status_code,
                     message=resp_json.get("error", resp_json.get("errorMessage", "N/A")),
                 ),
@@ -114,7 +116,7 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
 
     def _test_connectivity(self, param):
         # Progress
-        self.save_progress(INVESTIGATE_USING_BASE_URL, base_url=self._base_url)
+        self.save_progress(consts.INVESTIGATE_USING_BASE_URL, base_url=self._base_url)
 
         # Connectivity
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, self._host)
@@ -123,17 +125,17 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        self.save_progress(INVESTIGATE_MSG_GET_DOMAIN_TEST)
+        self.save_progress(consts.INVESTIGATE_MSG_GET_DOMAIN_TEST)
 
         ret_val, _, _ = self._make_rest_call(endpoint, None, action_result)
 
         if phantom.is_fail(ret_val):
             self.debug_print(action_result.get_message())
             action_result.set_status(phantom.APP_ERROR, action_result.get_message())
-            self.save_progress(INVESTIGATE_ERR_CONNECTIVITY_TEST)
+            self.save_progress(consts.INVESTIGATE_ERR_CONNECTIVITY_TEST)
             return action_result.get_status()
 
-        self.save_progress(INVESTIGATE_SUCC_CONNECTIVITY_TEST)
+        self.save_progress(consts.INVESTIGATE_SUCC_CONNECTIVITY_TEST)
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _get_domain_category_info(self, domain, data, summary, action_result):
@@ -154,7 +156,7 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
             )
 
         try:
-            status_desc = STATUS_DESC.get(str(domain_cat_info.get("status", 0)), "UNKNOWN")
+            status_desc = consts.STATUS_DESC.get(str(domain_cat_info.get("status", 0)), "UNKNOWN")
         except:
             status_desc = "UNKNOWN"
 
@@ -166,10 +168,10 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
         except:
             categories = ""
 
-        data[INVESTIGATE_JSON_STATUS_DESC] = status_desc
-        data[INVESTIGATE_JSON_CATEGORIES] = categories
-        data[INVESTIGATE_JSON_CATEGORY_INFO] = domain_cat_info
-        summary.update({INVESTIGATE_JSON_DOMAIN_STATUS: status_desc})
+        data[consts.INVESTIGATE_JSON_STATUS_DESC] = status_desc
+        data[consts.INVESTIGATE_JSON_CATEGORIES] = categories
+        data[consts.INVESTIGATE_JSON_CATEGORY_INFO] = domain_cat_info
+        summary.update({consts.INVESTIGATE_JSON_DOMAIN_STATUS: status_desc})
 
         return phantom.APP_SUCCESS
 
@@ -186,10 +188,10 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
         # parse the response
         links = response.get("tb1")
         if links:
-            data[INVESTIGATE_JSON_RELATIVE_LINKS] = links
-            summary.update({INVESTIGATE_JSON_TOTAL_RELATIVE_LINKS: len(links)})
+            data[consts.INVESTIGATE_JSON_RELATIVE_LINKS] = links
+            summary.update({consts.INVESTIGATE_JSON_TOTAL_RELATIVE_LINKS: len(links)})
         else:
-            summary.update({INVESTIGATE_JSON_TOTAL_RELATIVE_LINKS: 0})
+            summary.update({consts.INVESTIGATE_JSON_TOTAL_RELATIVE_LINKS: 0})
 
         return phantom.APP_SUCCESS
 
@@ -206,10 +208,10 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
         # parse the response
         co_occurances = response.get("pfs2")
         if co_occurances:
-            data[INVESTIGATE_JSON_CO_OCCUR] = co_occurances
-            summary.update({INVESTIGATE_JSON_TOTAL_OCO_OCCUR: len(co_occurances)})
+            data[consts.INVESTIGATE_JSON_CO_OCCUR] = co_occurances
+            summary.update({consts.INVESTIGATE_JSON_TOTAL_OCO_OCCUR: len(co_occurances)})
         else:
-            summary.update({INVESTIGATE_JSON_TOTAL_OCO_OCCUR: 0})
+            summary.update({consts.INVESTIGATE_JSON_TOTAL_OCO_OCCUR: 0})
 
         return phantom.APP_SUCCESS
 
@@ -225,7 +227,7 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
 
         # parse the response
         if status_code != 204:
-            data[INVESTIGATE_JSON_SECURITY_INFO] = response
+            data[consts.INVESTIGATE_JSON_SECURITY_INFO] = response
 
         return phantom.APP_SUCCESS
 
@@ -240,10 +242,10 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
 
         # parse the response
         if response:
-            data[INVESTIGATE_JSON_TAG_INFO] = response
-            summary.update({INVESTIGATE_JSON_TOTAL_TAG_INFO: len(response)})
+            data[consts.INVESTIGATE_JSON_TAG_INFO] = response
+            summary.update({consts.INVESTIGATE_JSON_TOTAL_TAG_INFO: len(response)})
         else:
-            summary.update({INVESTIGATE_JSON_TOTAL_TAG_INFO: 0})
+            summary.update({consts.INVESTIGATE_JSON_TOTAL_TAG_INFO: 0})
 
         return phantom.APP_SUCCESS
 
@@ -258,10 +260,12 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
 
         # parse the response
         if response:
-            data[INVESTIGATE_JSON_INDICATORS] = response.get(INVESTIGATE_JSON_INDICATORS, [])
-            risk_score = response.get(INVESTIGATE_JSON_RISK_SCORE, "Not Found")
-            data[INVESTIGATE_JSON_RISK_SCORE] = risk_score
-            summary.update({INVESTIGATE_JSON_RISK_SCORE: risk_score})
+            data[consts.INVESTIGATE_JSON_INDICATORS] = response.get(
+                consts.INVESTIGATE_JSON_INDICATORS, []
+            )
+            risk_score = response.get(consts.INVESTIGATE_JSON_RISK_SCORE, "Not Found")
+            data[consts.INVESTIGATE_JSON_RISK_SCORE] = risk_score
+            summary.update({consts.INVESTIGATE_JSON_RISK_SCORE: risk_score})
 
         return phantom.APP_SUCCESS
 
@@ -269,12 +273,12 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Progress
-        self.save_progress(INVESTIGATE_USING_BASE_URL, base_url=self._base_url)
+        self.save_progress(consts.INVESTIGATE_USING_BASE_URL, base_url=self._base_url)
 
         # Connectivity
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, self._host)
 
-        domain = param[INVESTIGATE_JSON_DOMAIN]
+        domain = param[consts.INVESTIGATE_JSON_DOMAIN]
         if not isinstance(domain, str) or not domain or domain in (".", ".."):
             return action_result.set_status(phantom.APP_ERROR, "Please provide a valid domain")
 
@@ -324,12 +328,12 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Progress
-        self.save_progress(INVESTIGATE_USING_BASE_URL, base_url=self._base_url)
+        self.save_progress(consts.INVESTIGATE_USING_BASE_URL, base_url=self._base_url)
 
         # Connectivity
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, self._host)
 
-        ip = param[INVESTIGATE_JSON_IP]
+        ip = param[consts.INVESTIGATE_JSON_IP]
 
         endpoint = f"/ips/{self._quote_path_segment(ip)}/latest_domains"
 
@@ -340,7 +344,7 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, action_result.get_message())
 
         if status_code == 204:
-            status_desc = STATUS_DESC["0"]  # UNKNOWN
+            status_desc = consts.STATUS_DESC["0"]  # UNKNOWN
             block_domains = 0
         elif not isinstance(response, list):
             return action_result.set_status(
@@ -348,14 +352,16 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
             )
         else:
             block_domains = len(response)
-            status_desc = STATUS_DESC["1"] if block_domains == 0 else STATUS_DESC["-1"]
+            status_desc = (
+                consts.STATUS_DESC["1"] if block_domains == 0 else consts.STATUS_DESC["-1"]
+            )
             for blocked_domain in response:
                 action_result.add_data(blocked_domain)
 
         action_result.update_summary(
             {
-                INVESTIGATE_JSON_IP_STATUS: status_desc,
-                INVESTIGATE_JSON_TOTAL_BLOCKED_DOMAINS: block_domains,
+                consts.INVESTIGATE_JSON_IP_STATUS: status_desc,
+                consts.INVESTIGATE_JSON_TOTAL_BLOCKED_DOMAINS: block_domains,
             }
         )
 
@@ -365,12 +371,12 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # Progress
-        self.save_progress(INVESTIGATE_USING_BASE_URL, base_url=self._base_url)
+        self.save_progress(consts.INVESTIGATE_USING_BASE_URL, base_url=self._base_url)
 
         # Connectivity
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, self._host)
 
-        domain = param[INVESTIGATE_JSON_DOMAIN]
+        domain = param[consts.INVESTIGATE_JSON_DOMAIN]
 
         # Assume that it is a url
         hostname = phantom.get_host_from_url(domain)
@@ -395,9 +401,9 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
 
         summary = action_result.update_summary({})
 
-        summary[INVESTIGATE_REG_ORG] = response.get("registrantOrganization", "")
-        summary[INVESTIGATE_REG_CITY] = response.get("registrantCity", "")
-        summary[INVESTIGATE_REG_COUNTRY] = response.get("registrantCountry", "")
+        summary[consts.INVESTIGATE_REG_ORG] = response.get("registrantOrganization", "")
+        summary[consts.INVESTIGATE_REG_CITY] = response.get("registrantCity", "")
+        summary[consts.INVESTIGATE_REG_COUNTRY] = response.get("registrantCountry", "")
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -462,7 +468,7 @@ def main():
             login_url = CiscoUmbrellaInvestigateConnector._get_phantom_base_url() + "/login"
 
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=DEFAULT_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.DEFAULT_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -476,7 +482,7 @@ def main():
 
             print("Logging into Platform to get the session id")
             r2 = requests.post(
-                login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_TIMEOUT
+                login_url, verify=verify, data=data, headers=headers, timeout=consts.DEFAULT_TIMEOUT
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
