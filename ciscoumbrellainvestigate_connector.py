@@ -1,4 +1,4 @@
-# File: ciscoumbrellainvestigate_connector.py
+# This source file is ciscoumbrellainvestigate_connector.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #
@@ -74,7 +74,6 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
                 status_code,
             )
 
-        # self.debug_print('REST url: {0}'.format(r.url))
         try:
             if r.text.lower() == "no data":
                 return (
