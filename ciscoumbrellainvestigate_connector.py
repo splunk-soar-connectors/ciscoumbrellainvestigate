@@ -157,7 +157,7 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
 
         try:
             status_desc = consts.STATUS_DESC.get(str(domain_cat_info.get("status", 0)), "UNKNOWN")
-        except:
+        except BaseException:
             status_desc = "UNKNOWN"
 
         try:
@@ -165,7 +165,7 @@ class CiscoUmbrellaInvestigateConnector(BaseConnector):
                 domain_cat_info.get("content_categories", "")
                 + domain_cat_info.get("security_categories", "")
             )
-        except:
+        except BaseException:
             categories = ""
 
         data[consts.INVESTIGATE_JSON_STATUS_DESC] = status_desc
